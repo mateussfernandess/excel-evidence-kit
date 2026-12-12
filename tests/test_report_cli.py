@@ -79,3 +79,12 @@ def test_cli_errors_return_2(make_xlsx, tmp_path, capsys):
     assert main(["compare", str(a), str(a), "-k", "nao_existe", "-o", str(tmp_path / "o.xlsx")]) == 2
     assert main(["compare", str(a), str(tmp_path / "x.xlsx"), "-k", "id"]) == 2
     assert "erro:" in capsys.readouterr().err
+
+
+def test_cli_unwritable_output_returns_2(make_xlsx, tmp_path, capsys):
+    a = make_xlsx("a.xlsx", [["id", "v"], [1, "x"]])
+    pasta = tmp_path / "saida.xlsx"
+    pasta.mkdir()  # caminho de saída é uma pasta: gravação falha com OSError
+    assert main(["compare", str(a), str(a), "-k", "id", "-o", str(pasta)]) == 2
+    err = capsys.readouterr().err
+    assert "não foi possível gravar" in err and "Traceback" not in err
