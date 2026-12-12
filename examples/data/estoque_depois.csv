@@ -1,0 +1,37 @@
+filial;sku;produto;categoria;quantidade;preco_unitario;atualizado_em
+F01;SKU-0001;Caneta azul;Informática;327;28.72;2026-02-28
+F01;SKU-0002;Caderno A4;Limpeza;140;61.98;2026-02-28
+F01;SKU-0003;Mouse sem fio;Copa;377;26.52;2026-02-28
+F01;SKU-0004;Teclado;Papelaria;456;136.8;2026-02-28
+F01;SKU-0005;Detergente;Escritório;216;8.91;2026-02-28
+F01;SKU-0006;Café 500g;Limpeza;111;58.93;2026-02-28
+F01;SKU-0007;Copo descartável;Copa;13;140.75;2026-02-28
+F01;SKU-0008;Grampeador;Papelaria;332;175.63;2026-02-28
+F01;SKU-0009;Pen drive 32GB;Informática;172;124.14;2026-02-28
+F01;SKU-0010;Papel sulfite;Limpeza;474;217.46;2026-02-28
+F01;SKU-0011;Álcool 70%;Copa;412;40.76;2026-02-28
+F01;SKU-0012;Filtro de café;Papelaria;174;70.19;2026-02-28
+F02;SKU-0001;Caneta azul;Informática;490;191.11;2026-02-28
+F02;SKU-0002;Caderno A4;Limpeza;47;95.604;2026-02-28
+F02;SKU-0004;Teclado;Papelaria;438;11.82;2026-02-28
+F02;SKU-0005;Detergente;Informática;299;32.08;2026-02-28
+F02;SKU-0006;Café 500g;Limpeza;193;20.62;2026-02-28
+F02;SKU-0007;Copo descartável;Copa;424;157.53;2026-02-28
+F02;SKU-0008;Grampeador;Papelaria;441;91.05;2026-02-28
+F02;SKU-0009;Pen drive 32GB;Informática;360;18.324;2026-02-28
+F02;SKU-0010;Papel sulfite;Limpeza;116;193.49;2026-02-28
+F02;SKU-0011;Álcool 70%;Copa;437;58.96;2026-02-28
+F02;SKU-0012;Filtro de café;Papelaria;179;70.22;2026-02-28
+F03;SKU-0001;Caneta azul;Informática;427;91.84;2026-02-28
+F03;SKU-0002;Caderno A4;Limpeza;181;53.174;2026-02-28
+F03;SKU-0003;Mouse sem fio;Copa;359;234.23;2026-02-28
+F03;SKU-0004;Teclado;Papelaria;36;152.67;2026-02-28
+F03;SKU-0005;Detergente;Informática;273;182.55;2026-02-28
+F03;SKU-0006;Café 500g;Limpeza;236;95.484;2026-02-28
+F03;SKU-0007;Copo descartável;Copa;327;172.35;2026-02-28
+F03;SKU-0008;Grampeador;Papelaria;350;89.93;2026-02-28
+F03;SKU-0009;Pen drive 32GB;Informática;397;16.42;2026-02-28
+F03;SKU-0010;Papel sulfite;Limpeza;16;201.46;2026-02-28
+F03;SKU-0012;Filtro de café;Papelaria;482;142.23;2026-02-28
+F01;SKU-0013;Marca-texto;Papelaria;120;4.9;2026-02-28
+F03;SKU-0014;Webcam HD;Informática;15;189.9;2026-02-28
