@@ -52,9 +52,14 @@ def main(argv: list[str] | None = None) -> int:
         right = load_table(args.file_b, sheet=args.sheet_b)
         result = compare_tables(left, right, _split(args.key),
                                 tolerance=args.tolerance, ignore_columns=_split(args.ignore))
-        out = write_evidence(result, args.output)
     except (FileNotFoundError, KeyError, ValueError, DuplicateKeyError) as exc:
         print(f"erro: {exc}", file=sys.stderr)
+        return 2
+    try:
+        out = write_evidence(result, args.output)
+    except OSError as exc:  # ex.: arquivo de saída aberto no Excel (PermissionError no Windows)
+        print(f"erro: não foi possível gravar {args.output!r} ({exc.strerror or exc}). "
+              "Feche o arquivo se estiver aberto no Excel ou escolha outro caminho com -o.", file=sys.stderr)
         return 2
 
     print(f"Linhas iguais:      {result.unchanged_count}")
