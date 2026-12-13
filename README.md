@@ -24,7 +24,7 @@ Quem já precisou provar "o que mudou entre a planilha de ontem e a de hoje" sab
 - 🔑 **Chave simples ou composta** (`--key filial,sku`)
 - 🎯 **Tolerância numérica** para ignorar ruído de arredondamento (`--tolerance 0.01`)
 - 🙈 **Ignorar colunas** voláteis, como datas de atualização (`--ignore atualizado_em`)
-- 🔄 Normalização entre formatos: `1` = `"1"`, `"1,5"` = `1.5`, vazio = `None`, espaços nas bordas ignorados
+- 🔄 Normalização entre formatos: `1` = `"1"`, `"1,5"` = `1.5`, `"1.234,56"` = `"1,234.56"` = `1234.56`, vazio = `None`, espaços nas bordas ignorados
 - 🧾 **Hash SHA-256** dos arquivos de entrada para rastreabilidade
 - 🛡️ Textos que começam com `=` são gravados como texto (a evidência nunca executa fórmulas vindas dos dados)
 - 🚦 `--fail-on-diff` devolve código de saída `1` quando há diferenças (útil em pipelines/CI)
@@ -180,6 +180,7 @@ excel-evidence-kit/
 - Fórmulas são lidas pelo **valor em cache** (`data_only`): planilhas geradas por script e nunca abertas no Excel podem vir sem valor.
 - A comparação é por posição de nome de coluna; colunas renomeadas aparecem como "só em A" / "só em B".
 - Códigos numéricos com zero à esquerda (`"0012"` vs `12`) são considerados iguais na normalização.
+- Texto com um só separador é ambíguo: `"1.234"` é lido como 1,234 (ponto decimal) e `"1,234"` como 1,234 (vírgula decimal). Só com milhar **e** decimal (`"1.234,56"`, `"1,234.56"`) o milhar é reconhecido.
 - `.xls` (formato antigo) não é suportado — converta para `.xlsx`.
 
 ## 🗺️ Próximos passos
