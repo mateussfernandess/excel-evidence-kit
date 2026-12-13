@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -67,6 +68,12 @@ class DiffResult:
 
 # --------------------------------------------------------------------------- normalização
 
+# Números com separador de milhar e decimal, nos dois formatos (grupos de 3 dígitos obrigatórios,
+# para não confundir com listas ou códigos). "1.234" e "1,234" sozinhos continuam ambíguos e
+# seguem a regra antiga (ponto = decimal; vírgula = decimal pt-BR).
+_MILHAR_PT_BR = re.compile(r"^[-+]?\d{1,3}(\.\d{3})+,\d+$")
+_MILHAR_EN_US = re.compile(r"^[-+]?\d{1,3}(,\d{3})+\.\d+$")
+
 
 def _as_number(value: Any) -> float | None:
     if isinstance(value, bool):
@@ -80,6 +87,10 @@ def _as_number(value: Any) -> float | None:
             return None
         if "," in s and "." not in s:  # "1234,56" (decimal pt-BR simples)
             s = s.replace(",", ".")
+        elif _MILHAR_PT_BR.match(s):  # "1.234,56" / "12.345.678,9"
+            s = s.replace(".", "").replace(",", ".")
+        elif _MILHAR_EN_US.match(s):  # "1,234.56"
+            s = s.replace(",", "")
         try:
             f = float(s)
         except ValueError:

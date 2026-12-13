@@ -87,6 +87,37 @@ def test_type_normalization_between_csv_and_xlsx_values():
     assert not compare_tables(a, b, "id").has_differences
 
 
+@pytest.mark.parametrize("texto, numero", [
+    ("1.234,56", 1234.56),
+    ("-12.345.678,9", -12345678.9),
+    (" 1.000,00 ", 1000.0),
+    ("1,234.56", 1234.56),
+    ("1,234,567.5", 1234567.5),
+])
+def test_numbers_with_thousands_separator(texto, numero):
+    assert values_equal(texto, numero)
+    assert normalize(texto) == pytest.approx(numero)
+
+
+@pytest.mark.parametrize("texto", ["1.23,4", "12.34,5", "1,23.4", "1.234.5,6"])
+def test_malformed_thousands_stay_text(texto):
+    # agrupamento fora do padrão de 3 dígitos não vira número (evita falso "igual")
+    assert isinstance(normalize(texto), str)
+
+
+def test_ambiguous_without_both_separators_keeps_previous_rule():
+    assert normalize("1.234") == pytest.approx(1.234)
+    assert normalize("1,5") == pytest.approx(1.5)
+
+
+def test_thousands_separator_does_not_create_false_change():
+    a = table(["id", "valor"], ("1", "1.234,56"))
+    b = table(["id", "valor"], ("1", 1234.56))
+    assert not compare_tables(a, b, "id").has_differences
+    c = table(["id", "valor"], ("1", 1234.57))
+    assert compare_tables(a, c, "id").cell_change_count == 1
+
+
 def test_load_csv_semicolon_and_xlsx(make_csv, make_xlsx):
     c = make_csv("a.csv", "id;nome;valor;codigo\n1;Ana;10,5;0012\n2;Bia;20;0013\n")
     x = make_xlsx("b.xlsx", [["id", "nome", "valor", "codigo"], [1, "Ana", 10.5, "0012"], [2, "Bia", 21, "0013"]])
