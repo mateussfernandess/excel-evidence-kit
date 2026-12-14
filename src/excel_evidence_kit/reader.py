@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -76,7 +77,9 @@ def _read_csv(path: Path) -> tuple[list[str], list[list[Any]]]:
         dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t|")
     except csv.Error:
         dialect = csv.excel
-    reader = csv.reader(text.splitlines(), dialect)
+    # StringIO (e não splitlines) preserva a quebra de linha dentro de campo entre aspas:
+    # "linha1\nlinha2" virava "linha1linha2" e gerava diferença falsa contra o xlsx.
+    reader = csv.reader(io.StringIO(text, newline=""), dialect)
     data = [r for r in reader if any(c.strip() for c in r)]
     if not data:
         return [], []

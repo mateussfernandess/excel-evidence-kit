@@ -99,6 +99,15 @@ def test_load_csv_semicolon_and_xlsx(make_csv, make_xlsx):
     assert [(rc.key, [c.column for c in rc.changes]) for rc in r.changed] == [(("2",), ["valor"])]
 
 
+def test_csv_quoted_field_keeps_line_break(make_csv, make_xlsx):
+    c = make_csv("a.csv", 'id,obs\n1,"linha1\nlinha2"\n2,simples\n')
+    x = make_xlsx("b.xlsx", [["id", "obs"], [1, "linha1\nlinha2"], [2, "simples"]])
+    ta = load_table(c)
+    assert ta.rows[0]["obs"] == "linha1\nlinha2"
+    assert ta.meta.row_count == 2
+    assert not compare_tables(ta, load_table(x), "id").has_differences
+
+
 def test_load_unsupported_extension(tmp_path):
     p = tmp_path / "x.txt"
     p.write_text("a")
