@@ -20,7 +20,7 @@ Quem já precisou provar "o que mudou entre a planilha de ontem e a de hoje" sab
 
 ## ✨ Funcionalidades
 
-- 📥 Entrada em **`.xlsx` / `.xlsm`** (escolha da aba) e **`.csv`** (detecta `,` `;` `\t` `|`, UTF-8 com ou sem BOM)
+- 📥 Entrada em **`.xlsx` / `.xlsm`** (escolha da aba) e **`.csv`** (detecta `,` `;` `\t` `|`, UTF-8 com ou sem BOM, ou Windows-1252, que é o padrão do "CSV (separado por vírgulas)" do Excel em pt-BR)
 - 🔑 **Chave simples ou composta** (`--key filial,sku`)
 - 🎯 **Tolerância numérica** para ignorar ruído de arredondamento (`--tolerance 0.01`)
 - 🙈 **Ignorar colunas** voláteis, como datas de atualização (`--ignore atualizado_em`)
