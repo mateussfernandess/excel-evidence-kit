@@ -71,7 +71,13 @@ def _clean_header(values) -> list[str]:
 
 
 def _read_csv(path: Path) -> tuple[list[str], list[list[Any]]]:
-    text = path.read_text(encoding="utf-8-sig")
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:  # "CSV (separado por vírgulas)" do Excel pt-BR sai em cp1252
+        try:
+            text = path.read_text(encoding="cp1252")
+        except UnicodeDecodeError:
+            raise ValueError(f"{path.name}: codificação não reconhecida (salve o CSV em UTF-8)") from None
     try:
         dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t|")
     except csv.Error:

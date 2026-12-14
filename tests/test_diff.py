@@ -99,6 +99,23 @@ def test_load_csv_semicolon_and_xlsx(make_csv, make_xlsx):
     assert [(rc.key, [c.column for c in rc.changes]) for rc in r.changed] == [(("2",), ["valor"])]
 
 
+def test_csv_saved_as_cp1252_by_excel(tmp_path, make_xlsx):
+    c = tmp_path / "a.csv"
+    c.write_bytes("id;descrição\n1;Pão de açúcar\n".encode("cp1252"))
+    ta = load_table(c)
+    assert ta.columns == ["id", "descrição"]
+    assert ta.rows[0]["descrição"] == "Pão de açúcar"
+    x = make_xlsx("b.xlsx", [["id", "descrição"], [1, "Pão de açúcar"]])
+    assert not compare_tables(ta, load_table(x), "id").has_differences
+
+
+def test_csv_undecodable_gives_clear_error(tmp_path):
+    c = tmp_path / "a.csv"
+    c.write_bytes(b"id\n\x81\x8d\n")  # inválido em UTF-8 e em cp1252
+    with pytest.raises(ValueError, match="codificação"):
+        load_table(c)
+
+
 def test_load_unsupported_extension(tmp_path):
     p = tmp_path / "x.txt"
     p.write_text("a")
