@@ -5,6 +5,9 @@ from openpyxl import load_workbook
 
 from excel_evidence_kit import compare
 from excel_evidence_kit.cli import main
+from excel_evidence_kit.diff import compare_tables
+from excel_evidence_kit.reader import Table
+from excel_evidence_kit.report import write_evidence
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
 import generate_samples  # noqa: E402
@@ -79,6 +82,18 @@ def test_cli_errors_return_2(make_xlsx, tmp_path, capsys):
     assert main(["compare", str(a), str(a), "-k", "nao_existe", "-o", str(tmp_path / "o.xlsx")]) == 2
     assert main(["compare", str(a), str(tmp_path / "x.xlsx"), "-k", "id"]) == 2
     assert "erro:" in capsys.readouterr().err
+
+
+def test_control_characters_do_not_break_evidence(tmp_path):
+    # Antes, "\x0b" (comum em exportações de sistemas) derrubava o openpyxl com IllegalCharacterError.
+    a = Table(["id", "obs"], [{"id": "1", "obs": "ok"}, {"id": "2", "obs": "x"}])
+    b = Table(["id", "obs"], [{"id": "1", "obs": "linha\x0bquebrada"}, {"id": "3\x00", "obs": "y"}])
+    out = write_evidence(compare_tables(a, b, "id"), tmp_path / "ev.xlsx")
+    wb = load_workbook(out)
+    assert wb["Alteradas"]["B2"].value == "linha\\x0bquebrada"
+    assert wb["Adicionadas"]["A2"].value == "3\\x00"
+    det = list(wb["Detalhe_Celulas"].iter_rows(values_only=True))
+    assert det[1][3] == "linha\\x0bquebrada"
 
 
 def test_cli_unwritable_output_returns_2(make_xlsx, tmp_path, capsys):

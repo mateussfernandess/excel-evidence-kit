@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.comments import Comment
 from openpyxl.formatting.rule import CellIsRule, ColorScaleRule, FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -27,13 +29,21 @@ THIN = Side(style="thin", color="BFBFBF")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 
 
+def _visible_control(match: re.Match) -> str:
+    return f"\\x{ord(match.group()):02x}"
+
+
 def _safe(value: Any) -> Any:
-    """Evita que textos sejam interpretados como fórmula e converte tipos não suportados."""
+    """Evita que textos sejam interpretados como fórmula e converte tipos não suportados.
+
+    Caracteres de controle que o formato xlsx não aceita (ex.: `\\x0b`, `\\x00`) viram o
+    texto `\\x0b`. Sem isso, o openpyxl levanta IllegalCharacterError e a evidência não sai.
+    """
     if value is None or isinstance(value, (int, float, bool, datetime)):
         return value
-    if isinstance(value, str):
-        return value
-    return str(value)
+    if not isinstance(value, str):
+        value = str(value)
+    return ILLEGAL_CHARACTERS_RE.sub(_visible_control, value)
 
 
 def _set(ws: Worksheet, row: int, col: int, value: Any):
