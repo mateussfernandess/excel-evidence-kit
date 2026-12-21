@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 from . import __version__
@@ -16,6 +17,14 @@ def _split(values: list[str] | None) -> list[str]:
     for v in values or []:
         out.extend(p.strip() for p in v.split(",") if p.strip())
     return out
+
+
+def _same_file(a: str, b: str) -> bool:
+    """True se os dois caminhos apontam para o mesmo arquivo (considera maiúsculas no Windows, `..` e links)."""
+    try:
+        return os.path.samefile(a, b)
+    except OSError:  # algum dos dois não existe: não pode ser o mesmo arquivo
+        return False
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -47,6 +56,11 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
     args = build_parser().parse_args(argv)
+    for label, source in (("A", args.file_a), ("B", args.file_b)):
+        if _same_file(args.output, source):  # gravar a evidência apagaria o arquivo de entrada
+            print(f"erro: a saída {args.output!r} é o próprio arquivo {label} ({source!r}); "
+                  "escolha outro caminho com -o para não sobrescrever a entrada.", file=sys.stderr)
+            return 2
     try:
         left = load_table(args.file_a, sheet=args.sheet_a)
         right = load_table(args.file_b, sheet=args.sheet_b)
