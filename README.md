@@ -126,7 +126,7 @@ excel-evidence compare FILE_A FILE_B --key COL [opções]
   --fail-on-diff       sai com código 1 se houver diferenças
 ```
 
-Códigos de saída: `0` sucesso · `1` diferenças encontradas (com `--fail-on-diff`) · `2` erro (arquivo inexistente, coluna chave ausente, chave duplicada, formato não suportado).
+Códigos de saída: `0` sucesso · `1` diferenças encontradas (com `--fail-on-diff`) · `2` erro (arquivo inexistente, coluna chave ausente, chave duplicada, formato não suportado, `.xlsx` inválido/corrompido, aba inexistente).
 
 Também funciona como módulo: `python -m excel_evidence_kit compare ...`
 
