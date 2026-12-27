@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import re
+import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -84,8 +85,16 @@ def _read_csv(path: Path) -> tuple[list[str], list[list[Any]]]:
 
 
 def _read_xlsx(path: Path, sheet: str | None) -> tuple[list[str], list[list[Any]], str]:
-    wb = load_workbook(path, read_only=True, data_only=True)
     try:
+        wb = load_workbook(path, read_only=True, data_only=True)
+    except (zipfile.BadZipFile, KeyError):  # CSV/.xls renomeado, arquivo corrompido ou baixado pela metade
+        raise ValueError(
+            f"{path.name}: não é um arquivo Excel válido (.xlsx/.xlsm). Se for um CSV ou .xls renomeado, "
+            "use a extensão correta ou salve de novo como .xlsx no Excel."
+        ) from None
+    try:
+        if sheet and sheet not in wb.sheetnames:
+            raise ValueError(f"{path.name}: aba {sheet!r} não encontrada (abas: {', '.join(wb.sheetnames)})")
         ws = wb[sheet] if sheet else wb.worksheets[0]
         rows = [list(r) for r in ws.iter_rows(values_only=True)]
         title = ws.title
